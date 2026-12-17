@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#100b25">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>SHADOW OF THE LAST LEGEND</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090713;color:#f4efff;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
+main{max-width:760px;margin:auto;padding:16px}.hero{background:linear-gradient(145deg,#26134c,#0e1028 65%,#090713);border:1px solid #6842a8;border-radius:20px;padding:20px;text-align:center}
+h1{font-size:clamp(25px,7vw,42px);line-height:1.05;margin:6px 0;color:#d9c5ff;text-shadow:0 0 18px #8e45ff}
+.sub{color:#c2b3df;font-size:13px;letter-spacing:2px}.stats{display:flex;justify-content:space-around;gap:8px;margin:14px 0}.pill{background:#201638;border:1px solid #6842a8;padding:8px 12px;border-radius:999px;font-size:13px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;background:linear-gradient(#17102d,#252047 65%,#171329);border:1px solid #6542a0;border-radius:16px;touch-action:none}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.controls button,.action{border:1px solid #7953b9;background:#251744;color:white;border-radius:13px;padding:13px 8px;font-weight:700;font-size:14px}
+.controls button:active,.action:active{background:#6940a8}.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:10px}
+#message{min-height:44px;color:#d8c9f7;text-align:center;padding:12px 4px;font-size:14px}
+footer{text-align:center;color:#8d82a7;font-size:11px;padding:12px}
+</style>
+</head>
+<body><main>
+<section class="hero"><div class="sub">ANIME ACTION RPG · MOBILE DEMO</div><h1>SHADOW OF THE<br>LAST LEGEND</h1><div>KAGE'S AWAKENING</div>
+<div class="stats"><span class="pill">HP <b id="hp">100</b></span><span class="pill">CRYSTAL <b id="crystal">0</b></span><span class="pill">MISSION <b id="mission">01</b></span></div></section>
+<canvas id="game" width="720" height="450" aria-label="Game area"></canvas>
+<div class="controls">
+<button id="left">◀ LEFT</button><button id="jump">▲ JUMP</button><button id="right">RIGHT ▶</button>
+</div>
+<div class="actions"><button class="action" id="attack">⚔ ATTACK</button><button class="action" id="burst">✦ PURPLE BURST</button><button class="action" id="dragon">🐉 ETERNAL DRAGON</button><button class="action" id="reset">↻ RESTART MISSION</button></div>
+<div id="message">Shadow Scout ကို အနိုင်ယူပြီး Crystal ရယူပါ။</div>
+<footer>Prototype build · Offline single-player demo · Online multiplayer is not included yet</footer>
+</main>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d');
+const $=id=>document.getElementById(id);
+let k={x:120,y:330,vy:0,hp:100,crystal:0,enemy:560,ehp:3,flash:0,ground:true,done:false};
+function ui(){ $('hp').textContent=k.hp;$('crystal').textContent=k.crystal;$('mission').textContent=k.done?'02':'01';}
+function say(t){$('message').textContent=t}
+function draw(){
+ ctx.clearRect(0,0,720,450);
+ // moon and distant landscape
+ ctx.fillStyle='#d8caff';ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(590,75,34,0,7);ctx.fill();ctx.globalAlpha=1;
+ for(let i=0;i<7;i++){let x=i*125-20;ctx.fillStyle=i%2?'#30224e':'#211a3b';ctx.beginPath();ctx.moveTo(x,330);ctx.lineTo(x+60,190+(i%3)*25);ctx.lineTo(x+125,330);ctx.fill();}
+ ctx.fillStyle='#171326';ctx.fillRect(0,350,720,100);
+ ctx.strokeStyle='#7551a6';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,350);ctx.lineTo(720,350);ctx.stroke();
+ // crystals
+ if(!k.done){ctx.fillStyle='#9c72ff';ctx.shadowColor='#a36bff';ctx.shadowBlur=18;ctx.beginPath();ctx.moveTo(350,320);ctx.lineTo(362,295);ctx.lineTo(374,320);ctx.lineTo(362,340);ctx.closePath();ctx.fill();ctx.shadowBlur=0;}
+ // enemy
+ if(k.ehp>0){ctx.fillStyle='#17151f';ctx.fillRect(k.enemy-22,300,44,50);ctx.fillStyle='#ff5cbd';ctx.fillRect(k.enemy-12,312,7,5);ctx.fillRect(k.enemy+5,312,7,5);ctx.fillStyle='#d8bfff';ctx.fillRect(k.enemy-24,286,48,5);}
+ // KAGE
+ ctx.fillStyle='#11101b';ctx.fillRect(k.x-17,k.y-35,34,55);ctx.fillStyle='#6840b5';ctx.fillRect(k.x-18,k.y-44,36,14);ctx.fillStyle='#d9c9ff';ctx.fillRect(k.x-9,k.y-39,5,3);ctx.fillRect(k.x+5,k.y-39,5,3);
+ ctx.fillStyle='#6c4ac4';ctx.fillRect(k.x-14,k.y+20,10,20);ctx.fillRect(k.x+4,k.y+20,10,20);
+ if(k.flash>0){ctx.strokeStyle='#bd8aff';ctx.lineWidth=7;ctx.beginPath();ctx.arc(k.x,k.y-12,55,0,7);ctx.stroke();k.flash--;}
+ ctx.fillStyle='#eee';ctx.font='16px system-ui';ctx.fillText('KAGE',k.x-22,k.y-58);
+ requestAnimationFrame(draw);
+}
+function move(dx){if(k.done)return;k.x=Math.max(30,Math.min(690,k.x+dx));if(Math.abs(k.x-k.enemy)<38&&k.ehp>0){k.hp=Math.max(0,k.hp-2);ui();}}
+function hold(id,dx){let b=$(id),timer;const start=e=>{e.preventDefault();move(dx);timer=setInterval(()=>move(dx),90)},end=()=>clearInterval(timer);b.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,end));}
+hold('left',-12);hold('right',12);
+$('jump').onclick=()=>{if(k.ground){k.vy=-16;k.ground=false;say('KAGE ခုန်တက်လိုက်ပြီ!')}};
+$('attack').onclick=()=>{if(k.done)return;if(Math.abs(k.x-k.enemy)<115&&k.ehp>0){k.ehp--;k.flash=10;say('ထိမှန်ပြီ! Shadow Scout အား လျော့သွားတယ်။')}else say('ရန်သူနားကို အရင်သွားပါ။');check();};
+$('burst').onclick=()=>{if(k.done)return;k.flash=18;if(Math.abs(k.x-k.enemy)<230&&k.ehp>0){k.ehp-=2;say('PURPLE BURST! အင်အားကြီးတဲ့ လှိုင်းထွက်လာတယ်။')}else say('PURPLE BURST ကို အသုံးပြုပြီးပြီ။');check();};
+$('dragon').onclick=()=>{if(k.done)return;k.flash=35;k.ehp=0;say('ETERNAL DRAGON! Mission အောင်မြင်ပါပြီ။');check();};
+$('reset').onclick=()=>{k={x:120,y:330,vy:0,hp:100,crystal:0,enemy:560,ehp:3,flash:0,ground:true,done:false};ui();say('Mission 01 ပြန်စပါပြီ။');};
+function check(){if(k.ehp<=0&&!k.done){k.done=true;k.crystal+=1;ui();say('MISSION COMPLETE! Crystal 1 ခု ရရှိပါပြီ။');}}
+function physics(){if(!k.ground){k.y+=k.vy;k.vy+=.8;if(k.y>=330){k.y=330;k.vy=0;k.ground=true;}}if(k.hp<=0){say('KAGE အားပြန်လည်စုစည်းဖို့ Restart နှိပ်ပါ။');k.hp=0;}ui();requestAnimationFrame(physics)}
+draw();physics();ui();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
